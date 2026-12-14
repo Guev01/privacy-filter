@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>OpenAI Privacy Filter · Sandbox local</title>
+  <style>
+    :root{color-scheme:light dark;font:16px/1.5 system-ui,sans-serif;--bg:#111827;--panel:#1f2937;--line:#374151;--accent:#93c5fd}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f9fafb}main{max-width:980px;margin:3rem auto;padding:0 1rem}
+    h1{font-size:clamp(1.7rem,4vw,2.4rem);margin:.2rem 0}.sub{color:#cbd5e1}section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.2rem;margin:1rem 0}
+    textarea{width:100%;min-height:190px;padding:1rem;border-radius:9px;border:1px solid var(--line);background:#111827;color:inherit;font:inherit;resize:vertical}
+    button,select{font:inherit;padding:.65rem .9rem;border-radius:8px;border:1px solid var(--line);background:#273449;color:inherit}button{background:#1d4ed8;border-color:#3b82f6;cursor:pointer;margin-right:.5rem}button:disabled{opacity:.6;cursor:wait}
+    label{display:block;margin:.5rem 0}.row{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;margin-top:.8rem}.warn{border-left:4px solid #fbbf24;padding:.5rem .8rem;background:#292524;color:#fde68a}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#111827;border-radius:9px;padding:1rem;min-height:3rem}.muted{color:#9ca3af;font-size:.9rem}a{color:var(--accent)}
+  </style>
+</head>
+<body><main>
+  <p class="muted">SANDBOX · ejecución en el host local</p>
+  <h1>Privacy Filter</h1>
+  <p class="sub">Detecta y redacta posibles datos personales usando el modelo OPF local.</p>
+  <section>
+    <p class="warn"><strong>Prueba aislada:</strong> no uses datos reales ni secretos. Las solicitudes no se guardan intencionalmente; el portal no equivale a una autorización para datos sensibles.</p>
+    <label for="input">Texto de ejemplo</label>
+    <textarea id="input" maxlength="100000" placeholder="Escribe texto sintético para probar. Ejemplo: My name is Sarah and I live in London."></textarea>
+    <div class="row"><label>Salida <select id="mode"><option value="typed">Etiquetada por categoría</option><option value="redacted">Redacción genérica</option></select></label>
+      <button id="run">Analizar localmente</button><span id="status" role="status" class="muted"></span></div>
+  </section>
+  <section><h2>Resultado</h2><pre id="result" aria-live="polite">Aún no hay análisis.</pre><p class="muted">Las etiquetas y redacciones pueden omitir o marcar de más información. No es anonimización garantizada; valida la salida antes de compartir.</p></section>
+  <p class="muted">Código: <a href="https://github.com/openai/privacy-filter">OpenAI/privacy-filter</a> · Inferencia CPU · Se descargará el checkpoint oficial en el primer análisis si todavía no existe en este host.</p>
+</main>
+<script>
+const run=document.querySelector('#run'), status=document.querySelector('#status'), output=document.querySelector('#result');
+run.addEventListener('click',async()=>{run.disabled=true;status.textContent='Cargando modelo local (primera ejecución puede tardar)…';output.textContent='';try{const response=await fetch('/api/redact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:document.querySelector('#input').value,mode:document.querySelector('#mode').value})});const data=await response.json();if(!response.ok)throw new Error(data.error||'Falló el análisis');output.textContent=JSON.stringify(data,null,2);status.textContent='Listo; texto procesado localmente.'}catch(error){status.textContent='No se pudo completar.';output.textContent=error.message}finally{run.disabled=false}});
+</script></body></html>

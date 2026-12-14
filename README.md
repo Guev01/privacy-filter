@@ -18,6 +18,24 @@ This repository contains the local code, CLI, and example assets used to run, ev
 
 Repository resources: [License](LICENSE) and [Security Policy](SECURITY.md).
 
+### Local Web Sandbox
+
+This copy includes a small local-only web UI in `sandbox_app.py` and `index.html`;
+the upstream library/CLI remains unchanged. It binds to the port supplied by
+`PORT` (default 7860), serves `/health`, and accepts redaction requests at
+`/api/redact`. Text is processed by the local OPF model and is not intentionally
+logged or stored by the demo. Do not enter real personal data or secrets into a
+sandbox/portal. The checkpoint is downloaded from Hugging Face on first use if
+it is not already installed.
+
+```bash
+./setup-sandbox.sh
+HOST=0.0.0.0 PORT=7860 .venv/bin/python sandbox_app.py
+```
+
+The UI uses CPU inference. A portal only exposes the sandbox interface; it does
+not change the privacy limitations described below.
+
 ### How To Use
 
 1. Install the package locally:
