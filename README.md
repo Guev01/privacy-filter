@@ -30,7 +30,7 @@ it is not already installed.
 
 ```bash
 ./setup-sandbox.sh
-HOST=0.0.0.0 PORT=7860 .venv/bin/python sandbox_app.py
+HOST=127.0.0.1 PORT=7860 .venv/bin/python sandbox_app.py
 ```
 
 The UI uses CPU inference. A portal only exposes the sandbox interface; it does
