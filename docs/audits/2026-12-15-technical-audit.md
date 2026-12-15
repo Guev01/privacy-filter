@@ -26,7 +26,8 @@ Alcance: `sandbox_app.py`, `index.html`, documentación operativa y estado de ma
 ## Estado del host
 
 - Ubuntu 24.04.5 LTS; `apt-daily-upgrade.timer` y `unattended-upgrades` habilitados/activos.
-- La consulta de paquetes actualizables no reportó pendientes. El host programa actualización automática diaria; no se forzó upgrade ni reinicio.
+- La consulta de paquetes actualizables no reportó pendientes. El registro confirma que el 2026-12-15 se instalaron actualizaciones; el host programa actualización automática diaria.
+- Se detectó `/var/run/reboot-required`. No se reinició el host: hacerlo interrumpiría servicios y queda pendiente coordinar una ventana.
 - Revisión de mantenimiento propuesta: semanal, solo lectura, para informar paquetes pendientes, estado de unattended-upgrades, unidades fallidas, espacio en disco y necesidad de reinicio. Cualquier acción que pueda reiniciar servicios se deja para intervención explícita.
 
 ## Límites de esta auditoría
