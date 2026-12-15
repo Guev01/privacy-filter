@@ -16,6 +16,10 @@ _models: dict[str, OPF] = {}
 _model_lock = Lock()
 
 
+class RequestValidationError(Exception):
+    """A client-side request error safe to describe to the caller."""
+
+
 def get_model(mode: str) -> OPF:
     if mode not in _models:
         with _model_lock:
@@ -54,25 +58,35 @@ class Handler(BaseHTTPRequestHandler):
             self._send(404, b'{"error":"Not found"}', "application/json")
             return
         try:
-            length = int(self.headers.get("Content-Length", "0"))
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+            except ValueError as exc:
+                raise RequestValidationError("Content-Length must be an integer") from exc
             if length < 1 or length > MAX_BODY:
-                raise ValueError("Request must be between 1 byte and 512 KiB")
-            payload = json.loads(self.rfile.read(length))
+                raise RequestValidationError("Request must be between 1 byte and 512 KiB")
+            try:
+                payload = json.loads(self.rfile.read(length))
+            except json.JSONDecodeError as exc:
+                raise RequestValidationError("Request body must be valid JSON") from exc
             text = payload.get("text") if isinstance(payload, dict) else None
             mode = payload.get("mode", "typed") if isinstance(payload, dict) else "typed"
             if not isinstance(text, str) or not text.strip():
-                raise ValueError("Enter some text to redact")
+                raise RequestValidationError("Enter some text to redact")
             if len(text) > MAX_TEXT:
-                raise ValueError("Text exceeds the 100,000-character sandbox limit")
+                raise RequestValidationError("Text exceeds the 100,000-character sandbox limit")
             if mode not in ("typed", "redacted"):
-                raise ValueError("Unsupported output mode")
+                raise RequestValidationError("Unsupported output mode")
             result = get_model(mode)
             response = result.redact(text).to_dict()
             self._send(200, json.dumps(response, ensure_ascii=False).encode(), "application/json; charset=utf-8")
-        except Exception as exc:
-            # Error classes/messages only; input text is never echoed.
+        except RequestValidationError as exc:
             body = json.dumps({"error": str(exc)}).encode()
             self._send(400, body, "application/json; charset=utf-8")
+        except Exception as exc:
+            # Do not log exception messages: third-party errors can contain user data.
+            print(f"{self.log_date_time_string()} internal redact failure: {type(exc).__name__}")
+            body = b'{"error":"Redaction failed due to an internal error"}'
+            self._send(500, body, "application/json; charset=utf-8")
 
 
 if __name__ == "__main__":

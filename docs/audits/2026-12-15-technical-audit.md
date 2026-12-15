@@ -33,3 +33,9 @@ Alcance: `sandbox_app.py`, `index.html`, documentación operativa y estado de ma
 ## Límites de esta auditoría
 
 Es revisión estática y operacional de tres rondas; no se cargó el modelo ni se ejercitaron rutas con solicitudes reales. Por tanto, concurrencia efectiva, comportamiento de inferencia y compatibilidad de modelos no quedan probados. Recomendaciones son hallazgos a priorizar, no garantías de ausencia de otros defectos.
+
+## Seguimiento de Ronda 1 — corrección aplicada
+
+- La fuga de `str(exc)` se corrigió en `sandbox_app.py`: validaciones de solicitud usan una excepción específica y conservan HTTP 400; errores inesperados devuelven HTTP 500 con mensaje genérico. El log local registra únicamente el tipo de excepción, no su mensaje, porque este puede contener datos del usuario.
+- Prueba de regresión en `tests/test_sandbox_app.py`: RED confirmó antes del arreglo que el secreto sintético aparecía en la respuesta HTTP 400; GREEN confirmó HTTP 500 genérico sin el secreto y HTTP 400 para texto vacío. Ejecutada con `python3 -m unittest discover -s tests -v` (2 pruebas OK). No requiere pytest ni carga OPF/torch.
+- Sin inicio del servidor ni cambios de exposición del puerto. Los hallazgos de interfaz (validación previa del campo vacío, copiar/limpiar y advertencia sobre salida con texto original) quedan pendientes; la posible duplicación de memoria entre modos no fue medida y no se optimizó.
